@@ -85,6 +85,32 @@ Your agent answers: *"Yes — P0300 is a high-severity, safety-related misfire c
 
 ---
 
+## Paying per call instead of using a key (x402)
+
+The CarVector **HTTP API** also accepts [x402](https://x402.org) payments, so an agent with a
+wallet can call it with **no account, no signup and no API key** — it pays per request and gets
+the data back.
+
+- **$0.01 USDC per call**, on **Base** mainnet
+  (USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`)
+- Request a paid endpoint without payment and you get an HTTP **402** with everything needed to
+  pay and retry:
+
+```bash
+curl -i "https://carvector.io/v1/vehicles?year=2020&make=Ford&model=F-150"
+# HTTP/1.1 402 Payment Required
+# { "x402Version": 1, "accepts": [ { "scheme": "exact", "network": "base", ... } ] }
+```
+
+Payable endpoints: `/v1/vehicles`, `/v1/vehicles/:id`, `/v1/vehicles/:id/recalls`,
+`/v1/vehicles/:id/complaints`, `/v1/vehicles/:id/tsbs`,
+`/v1/vehicles/:id/investigations`, `/v1/dtc/:code`.
+
+> **This MCP client does not pay — it uses an API key.** `carvector-mcp` requires
+> `CARVECTOR_API_KEY` and exits without one. x402 is for calling the HTTP API directly. If you
+> want keyless access from an agent, call the endpoints above rather than going through this
+> package.
+
 ## About the data
 
 `carvector-mcp` is an open-source, thin client. It bundles **no data** — every call forwards to the CarVector API, authenticated with your key. What you get back:
